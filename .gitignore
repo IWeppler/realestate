@@ -30,3 +30,5 @@ scripts/castas-*-inspection.json
 scripts/castas-inspection.json
 scripts/paulazzo-*.jpg
 scripts/paulazzo-photo-candidates/
+scripts/escala-detail/cmp-*.jpg
+scripts/escala-detail/*-crop.png

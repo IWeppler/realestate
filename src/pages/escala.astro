@@ -1,0 +1,521 @@
+---
+// Continuous "powers of ten" zoom-out. Each scene shrinks into its place inside
+// the next one (focal = where the previous scene lives in this image, 0–1).
+// Images are pre-processed by scripts/prepare-escala.mjs (true-black bg + alpha falloff).
+// `detail` = [x, y, w, h] of a sharp AI re-render of the focal region
+// (scripts/escala-crops.mjs + prepare-escala-detail.mjs), shown while magnified.
+const scenes = [
+  { id: 'particula', image: '01-particula', name: 'Una partícula', exp: -15, focal: [0.5, 0.5], depth: 1, detail: null },
+  { id: 'ser-humano', image: '02-ser-humano', name: 'El ser humano', exp: 0, focal: [0.447, 0.56], depth: 18, detail: [0.3218, 0.4346, 0.25, 0.2497] },
+  { id: 'tierra', image: '03-tierra', name: 'La Tierra', exp: 7, focal: [0.535, 0.665], depth: 80, detail: [0.4635, 0.593, 0.1429, 0.1435] },
+  { id: 'sistema-solar', image: '04-sistema-solar', name: 'El sistema solar', exp: 13, focal: [0.4265, 0.506], depth: 60, detail: [0.3433, 0.423, 0.1669, 0.1668] },
+  { id: 'via-lactea', image: '05-via-lactea', name: 'La Vía Láctea', exp: 21, focal: [0.62, 0.585], depth: 80, detail: [0.5484, 0.5133, 0.1429, 0.1435] },
+];
+
+const sup = (n: number) =>
+  String(n).replace(/-/g, '⁻').replace(/\d/g, (d) => '⁰¹²³⁴⁵⁶⁷⁸⁹'[Number(d)]);
+const src = (image: string) => `${import.meta.env.BASE_URL}escala/fx/${image}.webp`;
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#000" />
+    <meta name="description" content="Un viaje visual desde una partícula hasta la Vía Láctea." />
+    <title>Escala</title>
+    {scenes.map(({ image }) => <link rel="preload" as="image" href={src(image)} />)}
+  </head>
+  <body>
+    <header>
+      <h1>Escala</h1>
+      <p class="readout" aria-hidden="true"><span class="readout-value">10{sup(scenes[0].exp)}</span> m</p>
+    </header>
+
+    <main class="journey">
+      <div class="stage" aria-hidden="true">
+        <canvas class="stars"></canvas>
+        <div class="layers">
+          {scenes.map(({ image }) => <img class="layer" src={src(image)} alt="" decoding="async" />)}
+          {scenes.map(({ image, detail }) => detail
+            ? <img class="layer detail" src={src(`${image}-detail`)} alt="" decoding="async" />
+            : <span class="detail" hidden></span>)}
+        </div>
+        <div class="flash"></div>
+        <div class="vignette"></div>
+        <div class="grain"></div>
+      </div>
+
+      {scenes.map(({ id, image, name, exp }, index) => (
+        <section class="scene" id={id} aria-labelledby={`title-${id}`}>
+          <img class="still" src={src(image)} alt="" loading="lazy" decoding="async" />
+          <div class="caption">
+            <p class="eyebrow"><span>{String(index + 1).padStart(2, '0')}</span> 10{sup(exp)} m</p>
+            <h2 id={`title-${id}`}>{name}</h2>
+          </div>
+          {index === 0 && <a class="prompt" href="#ser-humano">Deslizá para alejarte <span aria-hidden="true">↓</span></a>}
+          {index === scenes.length - 1 && <a class="prompt" href="#particula">Volver al inicio <span aria-hidden="true">↑</span></a>}
+        </section>
+      ))}
+    </main>
+
+    <nav aria-label="Escalas">
+      {scenes.map(({ id, name }) => <a href={`#${id}`} aria-label={name}><span></span></a>)}
+    </nav>
+
+    <script is:inline type="application/json" id="escala-data" set:html={JSON.stringify(scenes)} />
+  </body>
+</html>
+
+<style>
+  :global(html) {
+    color-scheme: dark;
+    background: #000;
+    color: #f0ece4;
+    scrollbar-width: none;
+  }
+
+  :global(body) {
+    margin: 0;
+    font: 400 0.8125rem/1.4 system-ui, sans-serif;
+    --gutter: clamp(1.25rem, 4vw, 4rem);
+    --ground: max(2rem, env(safe-area-inset-bottom));
+    --gold: #e6bd8b;
+  }
+
+  header, nav {
+    position: fixed;
+    z-index: 3;
+  }
+
+  header {
+    top: max(1.5rem, env(safe-area-inset-top));
+    left: var(--gutter);
+    right: var(--gutter);
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+
+  h1 {
+    margin: 0;
+    font: 400 1.375rem/1 Georgia, serif;
+  }
+
+  .readout {
+    margin: 0;
+    color: #bbb8b4;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.04em;
+  }
+
+  .readout-value {
+    display: inline-block;
+    min-width: 3.2em;
+    text-align: right;
+    color: var(--gold);
+    font: 400 1.125rem/1 Georgia, serif;
+  }
+
+  .stage { display: none; }
+
+  .scene {
+    position: relative;
+    display: grid;
+    min-height: 100svh;
+    align-items: end;
+    overflow: clip;
+  }
+
+  .still {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  .caption {
+    position: relative;
+    margin: 0 var(--gutter) calc(var(--ground) + 2.5rem);
+  }
+
+  .eyebrow {
+    margin: 0 0 0.9rem;
+    color: #bbb8b4;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    font-size: 0.6875rem;
+  }
+
+  .eyebrow span {
+    margin-right: 0.9em;
+    color: var(--gold);
+  }
+
+  h2 {
+    margin: 0;
+    font: 400 clamp(2.4rem, 5.8vw, 5.75rem)/0.96 Georgia, serif;
+    letter-spacing: -0.055em;
+    text-shadow: 0 2px 30px #000;
+  }
+
+  a { color: inherit; }
+  a:focus-visible { outline: 1px solid var(--gold); outline-offset: 4px; }
+
+  .prompt {
+    position: absolute;
+    bottom: var(--ground);
+    left: var(--gutter);
+    color: #bbb8b4;
+    text-decoration: none;
+  }
+
+  .prompt span { margin-left: 0.4em; color: var(--gold); }
+
+  nav {
+    right: var(--gutter);
+    bottom: var(--ground);
+    display: flex;
+  }
+
+  nav a {
+    display: grid;
+    place-items: center;
+    width: 1.45rem;
+    height: 1.5rem;
+  }
+
+  nav span {
+    width: 0.25rem;
+    height: 0.25rem;
+    border-radius: 50%;
+    background: #92918d;
+    transition: background 0.3s, box-shadow 0.3s, transform 0.3s;
+  }
+
+  nav a:is([aria-current], :hover, :focus-visible) span {
+    background: var(--gold);
+    box-shadow: 0 0 9px #e6bd8b80;
+    transform: scale(1.6);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .journey[data-motion] .stage {
+      display: block;
+      position: sticky;
+      top: 0;
+      height: 100lvh;
+      margin-bottom: -100lvh;
+      overflow: clip;
+      isolation: isolate;
+      background: #000;
+    }
+
+    .stars, .layers, .flash, .vignette, .grain {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .stars { width: 100%; height: 100%; }
+
+    .layer {
+      position: absolute;
+      top: 0;
+      left: 0;
+      transform-origin: 0 0;
+      mix-blend-mode: screen;
+      will-change: transform, opacity;
+      visibility: hidden;
+    }
+
+    /* Sharp detail sits over its (blurry, magnified) base image, under the outgoing scene. */
+    .layer.detail { mix-blend-mode: normal; }
+
+    .flash {
+      background: radial-gradient(circle at var(--fx, 50%) var(--fy, 50%), #ffe3bd 0, #e6bd8b33 12%, transparent 45%);
+      mix-blend-mode: screen;
+      opacity: 0;
+    }
+
+    .vignette {
+      background: radial-gradient(ellipse 75% 70% at center, transparent 55%, #000 100%);
+    }
+
+    .grain {
+      opacity: 0.07;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      mix-blend-mode: overlay;
+    }
+
+    .journey[data-motion] .scene {
+      height: 160svh;
+      display: block;
+      overflow: visible;
+      pointer-events: none;
+    }
+
+    .journey[data-motion] .scene:last-child { height: 100svh; }
+    .journey[data-motion] .still { display: none; }
+
+    .journey[data-motion] .scene :is(.caption, .prompt) {
+      position: fixed;
+      bottom: var(--ground);
+      z-index: 2;
+      visibility: hidden;
+      opacity: 0;
+      will-change: opacity, transform, filter;
+    }
+
+    .journey[data-motion] .scene .caption { bottom: calc(var(--ground) + 2.5rem); margin: 0; left: var(--gutter); }
+    .journey[data-motion] .scene .prompt { pointer-events: auto; }
+  }
+</style>
+
+<script>
+  type Scene = { id: string; name: string; exp: number; focal: [number, number]; depth: number; detail: [number, number, number, number] | null };
+
+  const data: Scene[] = JSON.parse(document.getElementById('escala-data')!.textContent!);
+  const journey = document.querySelector<HTMLElement>('.journey')!;
+  const stage = journey.querySelector<HTMLElement>('.stage')!;
+  const canvas = stage.querySelector<HTMLCanvasElement>('.stars')!;
+  const flash = stage.querySelector<HTMLElement>('.flash')!;
+  const layers = [...stage.querySelectorAll<HTMLImageElement>('.layer:not(.detail)')];
+  const details = [...stage.querySelectorAll<HTMLElement>('.detail')];
+  const sections = [...journey.querySelectorAll<HTMLElement>('.scene')];
+  const captions = sections.map((s) => [...s.querySelectorAll<HTMLElement>('.caption, .prompt')]);
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('nav a')];
+  const readout = document.querySelector<HTMLElement>('.readout-value')!;
+  const motion = matchMedia('(prefers-reduced-motion: no-preference)');
+
+  const N = data.length;
+  const ASPECT = 1672 / 941;
+  const LINGER = 0.82;
+  const clamp = (v: number, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+  const smooth = (a: number, b: number, v: number) => {
+    const t = clamp((v - a) / (b - a));
+    return t * t * (3 - 2 * t);
+  };
+  const SUP = '⁰¹²³⁴⁵⁶⁷⁸⁹';
+  const sup = (n: number) => String(n).replace(/-/g, '⁻').replace(/\d/g, (d) => SUP[Number(d)]);
+
+  let offsets: number[] = [];
+  let vw = 0, vh = 0, boxW = 0, boxH = 0, dpr = 1;
+  let target = 0, camera = 0, lastCamera = 0;
+  let current = -1, lastExp = NaN;
+  let running = false;
+
+  // ---------- scroll → journey position (u: 0 … N-1, integers = scenes at rest)
+  function readScroll() {
+    const y = window.scrollY;
+    let i = 0;
+    while (i < N - 1 && offsets[i + 1] <= y) i++;
+    if (i >= N - 1) return N - 1;
+    const span = offsets[i + 1] - offsets[i];
+    return i + (span ? clamp((y - offsets[i]) / span) : 0);
+  }
+
+  // Slow near each scene, fast through the middle of a transition.
+  const linger = (q: number) => q - (LINGER / (2 * Math.PI)) * Math.sin(2 * Math.PI * q);
+
+  // ---------- image layers
+  // Places an element whose layout size is w×h (px at scale 1) centred on (cx, cy).
+  function place(el: HTMLElement, cx: number, cy: number, scale: number, opacity: number, z: number, w = boxW, h = boxH) {
+    if (opacity <= 0.002 || scale * w < 1.5) {
+      el.style.visibility = 'hidden';
+      return;
+    }
+    el.style.visibility = 'visible';
+    el.style.zIndex = String(z);
+    el.style.opacity = opacity.toFixed(3);
+    el.style.transform = `translate3d(${(cx - (w * scale) / 2).toFixed(2)}px, ${(cy - (h * scale) / 2).toFixed(2)}px, 0) scale(${scale.toFixed(5)})`;
+  }
+
+  const hide = (el: HTMLElement) => { el.style.visibility = 'hidden'; };
+
+  function render(u: number) {
+    const i = Math.min(Math.floor(u), N - 2);
+    const p = linger(u - i);
+    const next = data[i + 1];
+    const S = next.depth;
+    const k = Math.pow(S, 1 - p); // magnification of the next image
+    const [fx, fy] = next.focal;
+
+    // Focal point travels from screen centre to its natural place in the next image.
+    const sx = vw / 2 + (fx - 0.5) * boxW * p;
+    const sy = vh / 2 + (fy - 0.5) * boxH * p;
+
+    // Next image centre on screen; its sharp detail patch rides on the same transform.
+    const ncx = sx - (fx - 0.5) * boxW * k;
+    const ncy = sy - (fy - 0.5) * boxH * k;
+    const incoming = smooth(0.12, 0.62, p);
+    layers.forEach((el, n) => {
+      if (n === i) place(el, sx, sy, k / S, 1 - smooth(0.5, 0.94, p), 3);
+      else if (n === i + 1) place(el, ncx, ncy, k, incoming, 1);
+      else hide(el);
+    });
+    details.forEach((el, n) => {
+      const d = data[n].detail;
+      if (n !== i + 1 || !d) return hide(el);
+      const [x, y, w, h] = d;
+      // Only while magnified: at ~1.6× the base image is sharp enough on its own.
+      const o = incoming * smooth(1.6, 3, k);
+      place(el, ncx + (x + w / 2 - 0.5) * boxW * k, ncy + (y + h / 2 - 0.5) * boxH * k, k, o, 2, w * boxW, h * boxH);
+    });
+
+    // A soft burst of light where the old world collapses into the new one.
+    const burst = Math.sin(Math.PI * smooth(0.35, 0.85, p));
+    flash.style.opacity = (burst * 0.55).toFixed(3);
+    flash.style.setProperty('--fx', `${((sx / vw) * 100).toFixed(2)}%`);
+    flash.style.setProperty('--fy', `${((sy / vh) * 100).toFixed(2)}%`);
+
+    // Scale readout.
+    const exp = Math.round(data[i].exp + (next.exp - data[i].exp) * p);
+    if (exp !== lastExp) {
+      readout.textContent = `10${sup(exp)}`;
+      lastExp = exp;
+    }
+
+    // Captions: present at rest, dissolve and drift while travelling.
+    captions.forEach((els, n) => {
+      const d = u - n;
+      const o = 1 - smooth(0.1, 0.3, Math.abs(d));
+      els.forEach((el) => {
+        el.style.visibility = o > 0.01 ? 'visible' : 'hidden';
+        el.style.opacity = o.toFixed(3);
+        el.style.transform = `translate3d(0, ${(-d * 60).toFixed(1)}px, 0) scale(${(1 - Math.abs(d) * 0.15).toFixed(3)})`;
+        el.style.filter = `blur(${((1 - o) * 12).toFixed(1)}px)`;
+      });
+    });
+
+    const active = Math.round(u);
+    if (active !== current) {
+      links.forEach((link, n) => (n === active ? link.setAttribute('aria-current', 'step') : link.removeAttribute('aria-current')));
+      current = active;
+    }
+  }
+
+  // ---------- starfield: streaks toward the centre as the camera pulls back
+  const ctx = canvas.getContext('2d')!;
+  type Star = { x: number; y: number; z: number; px: number; py: number; hue: number };
+  let stars: Star[] = [];
+
+  function spawn(star: Star, far = false) {
+    const a = Math.random() * Math.PI * 2;
+    const r = 0.15 + Math.random() * 1.6;
+    star.x = Math.cos(a) * r;
+    star.y = Math.sin(a) * r;
+    star.z = far ? 0.05 + Math.random() * 0.95 : 0.05 + Math.random() * 0.1;
+    star.px = NaN;
+    star.hue = Math.random();
+  }
+
+  function buildStars() {
+    const count = Math.round(Math.min(420, (vw * vh) / 3800));
+    stars = Array.from({ length: count }, () => {
+      const s = { x: 0, y: 0, z: 0, px: NaN, py: NaN, hue: 0 };
+      spawn(s, true);
+      return s;
+    });
+  }
+
+  function drawStars(velocity: number) {
+    const w = canvas.width, h = canvas.height;
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.clearRect(0, 0, w, h);
+    ctx.globalCompositeOperation = 'lighter';
+    const cx = w / 2, cy = h / 2, R = Math.max(w, h) * 0.5;
+    // Pulling back: everything recedes (z grows). Idle drift keeps the cosmos alive.
+    const speed = 0.0012 + Math.abs(velocity) * 1.6;
+    const dir = velocity < -0.0004 ? -1 : 1;
+    ctx.lineCap = 'round';
+    for (const s of stars) {
+      s.z *= 1 + speed * dir;
+      if (s.z > 1.4 || s.z < 0.04) { spawn(s, false); if (dir < 0) s.z = 1.2 + Math.random() * 0.2; }
+      const x = cx + (s.x / s.z) * R * 0.35;
+      const y = cy + (s.y / s.z) * R * 0.35;
+      const alpha = clamp(0.9 - s.z * 0.6) * clamp((1.4 - s.z) * 3);
+      const width = Math.max(0.6, (1.6 - s.z) * 1.1) * dpr;
+      const warm = s.hue > 0.7;
+      ctx.strokeStyle = warm ? `rgba(255,214,170,${alpha})` : `rgba(220,230,255,${alpha * 0.85})`;
+      ctx.lineWidth = width;
+      ctx.beginPath();
+      if (Number.isNaN(s.px)) ctx.moveTo(x, y);
+      else ctx.moveTo(s.px, s.py);
+      ctx.lineTo(x + 0.01, y + 0.01);
+      ctx.stroke();
+      s.px = x;
+      s.py = y;
+    }
+  }
+
+  // ---------- loop
+  function frame() {
+    if (!running) return;
+    target = readScroll();
+    camera += (target - camera) * 0.1;
+    if (Math.abs(target - camera) < 0.0002) camera = target;
+    const velocity = camera - lastCamera;
+    lastCamera = camera;
+    render(camera);
+    drawStars(velocity);
+    requestAnimationFrame(frame);
+  }
+
+  function measure() {
+    vw = window.innerWidth;
+    vh = stage.clientHeight || window.innerHeight;
+    // Cover on landscape; on portrait keep more of the scene than a pure cover crop.
+    boxW = Math.max(vw, Math.min(vh * ASPECT, vw * 1.7));
+    boxH = boxW / ASPECT;
+    layers.forEach((el) => { el.style.width = `${boxW}px`; el.style.height = `${boxH}px`; });
+    details.forEach((el, n) => {
+      const d = data[n].detail;
+      if (d) { el.style.width = `${d[2] * boxW}px`; el.style.height = `${d[3] * boxH}px`; }
+    });
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(vw * dpr);
+    canvas.height = Math.round(vh * dpr);
+    offsets = sections.map((s) => s.getBoundingClientRect().top + window.scrollY);
+    buildStars();
+  }
+
+  function configure() {
+    const on = motion.matches;
+    journey.toggleAttribute('data-motion', on);
+    captions.flat().forEach((el) => el.removeAttribute('style'));
+    if (on) {
+      measure();
+      camera = lastCamera = target = readScroll();
+      if (!running) { running = true; requestAnimationFrame(frame); }
+    } else {
+      running = false;
+    }
+  }
+
+  journey.addEventListener('click', (event) => {
+    const link = (event.target as Element).closest<HTMLAnchorElement>('.prompt');
+    if (link && motion.matches) {
+      event.preventDefault();
+      history.pushState(null, '', link.hash);
+      document.getElementById(link.hash.slice(1))?.scrollIntoView({ behavior: 'smooth' });
+    }
+  });
+
+  let lastWidth = window.innerWidth;
+  window.addEventListener('resize', () => {
+    // Ignore URL-bar-only height changes on touch devices.
+    if (matchMedia('(pointer: coarse)').matches && window.innerWidth === lastWidth) return;
+    lastWidth = window.innerWidth;
+    if (motion.matches) measure();
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (!motion.matches) return;
+    running = !document.hidden;
+    if (running) requestAnimationFrame(frame);
+  });
+  motion.addEventListener('change', configure);
+  configure();
+</script>
