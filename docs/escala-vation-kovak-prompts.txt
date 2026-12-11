@@ -1,0 +1,11 @@
+Generación de los dos planos intermedios de VATIØN → KÕVAK
+
+Referencias en el orden enviado:
+1. public/escala/03-vation.png
+2. public/escala/04-universe.png
+
+Entorno solar — vation-kovak-sistema-solar.webp
+One full-bleed 16:9 intermediate frame for a straight cinematic zoom-out from the Earth in Reference 1 to the spiral galaxy in Reference 2. Preserve the recognizable Earth from Reference 1: blue-white atmospheric rim, night-side shading, Americas in shadow with subdued warm cities; position the small Earth at exactly 50% x, 50% y, about 14% of frame height. Farther out, reveal quietly that it belongs to a solar system: a small but clearly sunsized warm light offset toward the upper right, as the direction of the sunrise in Reference 1, and a few very dim, tiny bodies separated by deep black space. The frame should feel like a real long exposure from deep space rather than a planetary lineup. Realistic relative impression of vast separation, cinematic near-black blues with warm amber light, restrained soft halos, little clutter, enough contrast that the center Earth is recognizable. No graphic orbit lines, no planets drawn to exaggerated size, no vortex, no lens-flare streak, no text, no UI, no panels or circular framing.
+
+Brazo galáctico — vation-kovak-brazo-galactico.webp
+One full-bleed 16:9 intermediate frame for a straight cinematic zoom-out between a view of Earth's solar system and the spiral galaxy in Reference 2. We are just far enough away to see that our Sun belongs to a broad local swath of the Milky Way. The Sun is a single tiny warm point of light fixed at exactly 50% x and 50% y, only slightly brighter than a scattering of similar points. The arms themselves begin as softly curved, deep blue-white star clouds threaded with charcoal dust. Show a segment of a spiral arm that extends beyond the frame toward the upper left, with the golden galactic core at far upper left or mostly offscreen, to match the angle and color of the second reference. Near-black background in the gaps, grain, sparse warm stars, subtle pink-copper nebulae as in Reference 2, realistic deep-space photography, fine texture. Wide frame with visible stars near center, no complete galaxy disk yet, no giant star at center, no special marker, no circle or graphic overlays, no text, no panels.

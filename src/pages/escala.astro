@@ -1,20 +1,44 @@
 ---
-// Continuous "powers of ten" zoom-out. Each scene shrinks into its place inside
-// the next one (focal = where the previous scene lives in this image, 0–1).
-// Images are pre-processed by scripts/prepare-escala.mjs (true-black bg + alpha falloff).
-// `detail` = [x, y, w, h] of a sharp AI re-render of the focal region
-// (scripts/escala-crops.mjs + prepare-escala-detail.mjs), shown while magnified.
+// Each focal point locates the previous scene within the current image (0–1).
+// Images are compressed by scripts/prepare-escala.mjs. Exponents are approximate.
 const scenes = [
-  { id: 'particula', image: '01-particula', name: 'Una partícula', exp: -15, focal: [0.5, 0.5], depth: 1, detail: null },
-  { id: 'ser-humano', image: '02-ser-humano', name: 'El ser humano', exp: 0, focal: [0.447, 0.56], depth: 18, detail: [0.3218, 0.4346, 0.25, 0.2497] },
-  { id: 'tierra', image: '03-tierra', name: 'La Tierra', exp: 7, focal: [0.535, 0.665], depth: 80, detail: [0.4635, 0.593, 0.1429, 0.1435] },
-  { id: 'sistema-solar', image: '04-sistema-solar', name: 'El sistema solar', exp: 13, focal: [0.4265, 0.506], depth: 60, detail: [0.3433, 0.423, 0.1669, 0.1668] },
-  { id: 'via-lactea', image: '05-via-lactea', name: 'La Vía Láctea', exp: 21, focal: [0.62, 0.585], depth: 80, detail: [0.5484, 0.5133, 0.1429, 0.1435] },
+  { id: 'particula', image: '01-atom', name: 'ĖTER', subject: 'Átomo', text: 'La materia de tu cuerpo empieza acá.', exp: -10, focal: [0.5, 0.5], zoom: 1 },
+  { id: 'ser-humano', image: '02-human', name: 'LAÅR', subject: 'Ser humano', text: 'Miles de millones de átomos forman cada célula.', exp: 0, focal: [0.5, 0.639], zoom: 3.2, lockAxis: true },
+  { id: 'tierra', image: '03-vation', name: 'VATIØN', subject: 'Frecuencia colectiva', text: 'La Tierra es el hogar de quienes, en conjunto, dan origen a esta frecuencia.', exp: 7, focal: [0.451, 0.409], zoom: 2.8, lockAxis: true },
+  { id: 'via-lactea', image: '04-universe', name: 'KÕVAK', subject: 'Vía Láctea', text: 'Desde el vecindario del Sol se revela la galaxia que habitamos.', exp: 21, focal: [0.62, 0.55], zoom: 3, lockAxis: true },
+  { id: 'hyoxz', image: '05-Galaxy-Cluster', name: 'HYÖXZ', subject: 'Cúmulo de galaxias', text: 'Cada mancha luminosa puede ser una galaxia entera.', exp: 23, focal: [0.63, 0.375], zoom: 2.6 },
+  { id: 'iovanny', image: '06-Supercluster', name: 'IØVANNY', subject: 'Supercúmulo', text: 'Varios cúmulos ocupan una misma región del espacio.', exp: 24, focal: [0.505, 0.498], zoom: 2.3 },
+  { id: 'velleziel', image: '07', name: 'VĒLLEZIEL', subject: 'Red cósmica', text: 'Vistos desde más lejos, los cúmulos se agrupan a lo largo de filamentos.', exp: 26, focal: [0.505, 0.502], zoom: 2.5 },
+  { id: 'lizir', image: '08', name: 'LÏZIR', subject: 'Universo observable', text: 'La red cósmica se extiende por todo el universo que podemos observar.', exp: 27, focal: [0.55, 0.478], zoom: 2.4 },
 ];
+
+const bridges = {
+  0: [
+    { image: 'eter-laar-moleculas', exp: -9, focal: [0.502, 0.487], zoom: 1.42 },
+    { image: 'eter-laar-piel', exp: -1, focal: [0.505, 0.465], zoom: 1.8, exitHorizon: 0.29 },
+  ],
+  1: [
+    { image: 'laar-vation-personas', exp: 2, focal: [0.5, 0.493], zoom: 1.08, lockAxis: true },
+    { image: 'laar-vation-orbita', exp: 6, focal: [0.499, 0.49], zoom: 2.45, lockAxis: true },
+  ],
+  2: [
+    { image: 'vation-kovak-sistema-solar', exp: 12, focal: [0.484, 0.465], zoom: 2.5, lockAxis: true },
+    { image: 'vation-kovak-brazo-galactico', exp: 20, focal: [0.501, 0.5], zoom: 2.3, lockAxis: true },
+  ],
+};
 
 const sup = (n: number) =>
   String(n).replace(/-/g, '⁻').replace(/\d/g, (d) => '⁰¹²³⁴⁵⁶⁷⁸⁹'[Number(d)]);
-const src = (image: string) => `${import.meta.env.BASE_URL}escala/fx/${image}.webp`;
+const base = import.meta.env.BASE_URL;
+const src = (image: string) => `${base}escala/fx/${image}.webp`;
+const title = 'Escala';
+const socialTitle = 'Escala · Del átomo al omniverso';
+const description = 'Un viaje visual en ocho etapas desde un átomo hasta el universo observable.';
+const imageAlt = 'Un átomo ámbar se funde con una galaxia espiral junto al título Escala.';
+const vercelHost = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+const site = Astro.site ?? process.env.SITE_URL ?? (vercelHost ? `https://${vercelHost}` : Astro.url.origin);
+const pageUrl = new URL(`${base}escala/`, site).href;
+const imageUrl = new URL(`${base}escala/og.jpg?v=omniverso`, site).href;
 ---
 
 <!doctype html>
@@ -23,9 +47,22 @@ const src = (image: string) => `${import.meta.env.BASE_URL}escala/fx/${image}.we
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#000" />
-    <meta name="description" content="Un viaje visual desde una partícula hasta la Vía Láctea." />
-    <title>Escala</title>
-    {scenes.map(({ image }) => <link rel="preload" as="image" href={src(image)} />)}
+    <meta name="description" content={description} />
+    <title>{title}</title>
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_AR" />
+    <meta property="og:url" content={pageUrl} />
+    <meta property="og:title" content={socialTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={imageUrl} />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={imageAlt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content={imageUrl} />
+    <meta name="twitter:image:alt" content={imageAlt} />
+    <link rel="preload" as="image" href={src(scenes[0].image)} fetchpriority="high" />
   </head>
   <body>
     <header>
@@ -35,27 +72,27 @@ const src = (image: string) => `${import.meta.env.BASE_URL}escala/fx/${image}.we
 
     <main class="journey">
       <div class="stage" aria-hidden="true">
-        <canvas class="stars"></canvas>
         <div class="layers">
-          {scenes.map(({ image }) => <img class="layer" src={src(image)} alt="" decoding="async" />)}
-          {scenes.map(({ image, detail }) => detail
-            ? <img class="layer detail" src={src(`${image}-detail`)} alt="" decoding="async" />
-            : <span class="detail" hidden></span>)}
+          {scenes.map(({ image }, index) => (
+            <img class="layer" src={src(image)} alt="" decoding="async"
+              fetchpriority={index === 0 ? 'high' : index < 4 ? 'auto' : 'low'} />
+          ))}
+          {Object.entries(bridges).flatMap(([index, shots]) => shots.map(({ image }) => (
+            <img class="layer" data-bridge={index} src={src(image)} alt="" decoding="async" />
+          )))}
         </div>
-        <div class="flash"></div>
-        <div class="vignette"></div>
-        <div class="grain"></div>
       </div>
 
-      {scenes.map(({ id, image, name, exp }, index) => (
-        <section class="scene" id={id} aria-labelledby={`title-${id}`}>
+      {scenes.map(({ id, image, name, subject, text, exp }, index) => (
+        <section class="scene" id={id} data-transition={index in bridges ? 'extended' : undefined} aria-labelledby={`title-${id}`}>
           <img class="still" src={src(image)} alt="" loading="lazy" decoding="async" />
           <div class="caption">
             <p class="eyebrow"><span>{String(index + 1).padStart(2, '0')}</span> 10{sup(exp)} m</p>
             <h2 id={`title-${id}`}>{name}</h2>
+            <p class="scene-context"><strong>{subject}</strong>{' '}{text}</p>
           </div>
-          {index === 0 && <a class="prompt" href="#ser-humano">Deslizá para alejarte <span aria-hidden="true">↓</span></a>}
-          {index === scenes.length - 1 && <a class="prompt" href="#particula">Volver al inicio <span aria-hidden="true">↑</span></a>}
+          {index === 0 && <a class="prompt" href={`#${scenes[1].id}`}>Deslizá para alejarte <span aria-hidden="true">↓</span></a>}
+          {index === scenes.length - 1 && <a class="prompt" href={`#${scenes[0].id}`}>Volver al inicio <span aria-hidden="true">↑</span></a>}
         </section>
       ))}
     </main>
@@ -64,7 +101,7 @@ const src = (image: string) => `${import.meta.env.BASE_URL}escala/fx/${image}.we
       {scenes.map(({ id, name }) => <a href={`#${id}`} aria-label={name}><span></span></a>)}
     </nav>
 
-    <script is:inline type="application/json" id="escala-data" set:html={JSON.stringify(scenes)} />
+    <script is:inline type="application/json" id="escala-data" set:html={JSON.stringify({ scenes, bridges })} />
   </body>
 </html>
 
@@ -104,11 +141,14 @@ const src = (image: string) => `${import.meta.env.BASE_URL}escala/fx/${image}.we
   }
 
   .readout {
+    display: none;
     margin: 0;
     color: #bbb8b4;
     font-variant-numeric: tabular-nums;
     letter-spacing: 0.04em;
   }
+
+  body:has(.journey[data-motion]) .readout { display: block; }
 
   .readout-value {
     display: inline-block;
@@ -161,6 +201,21 @@ const src = (image: string) => `${import.meta.env.BASE_URL}escala/fx/${image}.we
     text-shadow: 0 2px 30px #000;
   }
 
+  .scene-context {
+    max-width: min(36ch, calc(100vw - 2 * var(--gutter) - 1rem));
+    margin: 0.8rem 0 0;
+    color: #e0dcd4;
+    font-size: clamp(0.82rem, 1.25vw, 1rem);
+    text-shadow: 0 1px 8px #000, 0 1px 18px #000;
+  }
+
+  .scene-context strong {
+    display: block;
+    margin-bottom: 0.15rem;
+    color: var(--gold);
+    font-weight: 500;
+  }
+
   a { color: inherit; }
   a:focus-visible { outline: 1px solid var(--gold); outline-offset: 4px; }
 
@@ -201,6 +256,14 @@ const src = (image: string) => `${import.meta.env.BASE_URL}escala/fx/${image}.we
     transform: scale(1.6);
   }
 
+  @media (max-width: 26rem) {
+    nav {
+      flex-direction: column;
+      right: 0.25rem;
+      bottom: calc(var(--ground) + 6rem);
+    }
+  }
+
   @media (prefers-reduced-motion: no-preference) {
     .journey[data-motion] .stage {
       display: block;
@@ -213,41 +276,21 @@ const src = (image: string) => `${import.meta.env.BASE_URL}escala/fx/${image}.we
       background: #000;
     }
 
-    .stars, .layers, .flash, .vignette, .grain {
+    .layers {
       position: absolute;
       inset: 0;
+      isolation: isolate;
       pointer-events: none;
     }
-
-    .stars { width: 100%; height: 100%; }
 
     .layer {
       position: absolute;
       top: 0;
       left: 0;
       transform-origin: 0 0;
-      mix-blend-mode: screen;
-      will-change: transform, opacity;
+      mask-image: linear-gradient(to bottom, transparent, #000 12%, #000 88%, transparent);
+      mix-blend-mode: plus-lighter;
       visibility: hidden;
-    }
-
-    /* Sharp detail sits over its (blurry, magnified) base image, under the outgoing scene. */
-    .layer.detail { mix-blend-mode: normal; }
-
-    .flash {
-      background: radial-gradient(circle at var(--fx, 50%) var(--fy, 50%), #ffe3bd 0, #e6bd8b33 12%, transparent 45%);
-      mix-blend-mode: screen;
-      opacity: 0;
-    }
-
-    .vignette {
-      background: radial-gradient(ellipse 75% 70% at center, transparent 55%, #000 100%);
-    }
-
-    .grain {
-      opacity: 0.07;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-      mix-blend-mode: overlay;
     }
 
     .journey[data-motion] .scene {
@@ -257,6 +300,7 @@ const src = (image: string) => `${import.meta.env.BASE_URL}escala/fx/${image}.we
       pointer-events: none;
     }
 
+    .journey[data-motion] .scene[data-transition="extended"] { height: 190svh; }
     .journey[data-motion] .scene:last-child { height: 100svh; }
     .journey[data-motion] .still { display: none; }
 
@@ -266,7 +310,6 @@ const src = (image: string) => `${import.meta.env.BASE_URL}escala/fx/${image}.we
       z-index: 2;
       visibility: hidden;
       opacity: 0;
-      will-change: opacity, transform, filter;
     }
 
     .journey[data-motion] .scene .caption { bottom: calc(var(--ground) + 2.5rem); margin: 0; left: var(--gutter); }
@@ -275,15 +318,22 @@ const src = (image: string) => `${import.meta.env.BASE_URL}escala/fx/${image}.we
 </style>
 
 <script>
-  type Scene = { id: string; name: string; exp: number; focal: [number, number]; depth: number; detail: [number, number, number, number] | null };
+  type Shot = { exp: number; focal: [number, number]; zoom: number; exitHorizon?: number; lockAxis?: boolean };
 
-  const data: Scene[] = JSON.parse(document.getElementById('escala-data')!.textContent!);
+  const { scenes: data, bridges }: { scenes: Shot[]; bridges: Record<string, Shot[]> } =
+    JSON.parse(document.getElementById('escala-data')!.textContent!);
   const journey = document.querySelector<HTMLElement>('.journey')!;
   const stage = journey.querySelector<HTMLElement>('.stage')!;
-  const canvas = stage.querySelector<HTMLCanvasElement>('.stars')!;
-  const flash = stage.querySelector<HTMLElement>('.flash')!;
-  const layers = [...stage.querySelectorAll<HTMLImageElement>('.layer:not(.detail)')];
-  const details = [...stage.querySelectorAll<HTMLElement>('.detail')];
+  const layers = [...stage.querySelectorAll<HTMLImageElement>('.layer:not([data-bridge])')];
+  const bridgeLayers = [...stage.querySelectorAll<HTMLImageElement>('[data-bridge]')];
+  const allLayers = [...layers, ...bridgeLayers];
+  const sequences = Object.fromEntries(Object.entries(bridges).map(([index, shots]) => {
+    const from = Number(index);
+    return [from, {
+      shots: [data[from], ...shots, data[from + 1]],
+      layers: [layers[from], ...bridgeLayers.filter((image) => image.dataset.bridge === index), layers[from + 1]],
+    }];
+  }));
   const sections = [...journey.querySelectorAll<HTMLElement>('.scene')];
   const captions = sections.map((s) => [...s.querySelectorAll<HTMLElement>('.caption, .prompt')]);
   const links = [...document.querySelectorAll<HTMLAnchorElement>('nav a')];
@@ -292,7 +342,7 @@ const src = (image: string) => `${import.meta.env.BASE_URL}escala/fx/${image}.we
 
   const N = data.length;
   const ASPECT = 1672 / 941;
-  const LINGER = 0.82;
+  const LINGER = 0.64;
   const clamp = (v: number, a = 0, b = 1) => Math.max(a, Math.min(b, v));
   const smooth = (a: number, b: number, v: number) => {
     const t = clamp((v - a) / (b - a));
@@ -302,10 +352,9 @@ const src = (image: string) => `${import.meta.env.BASE_URL}escala/fx/${image}.we
   const sup = (n: number) => String(n).replace(/-/g, '⁻').replace(/\d/g, (d) => SUP[Number(d)]);
 
   let offsets: number[] = [];
-  let vw = 0, vh = 0, boxW = 0, boxH = 0, dpr = 1;
-  let target = 0, camera = 0, lastCamera = 0;
+  let vw = 0, vh = 0, boxW = 0, boxH = 0;
+  let camera = 0, frameId = 0;
   let current = -1, lastExp = NaN;
-  let running = false;
 
   // ---------- scroll → journey position (u: 0 … N-1, integers = scenes at rest)
   function readScroll() {
@@ -321,72 +370,70 @@ const src = (image: string) => `${import.meta.env.BASE_URL}escala/fx/${image}.we
   const linger = (q: number) => q - (LINGER / (2 * Math.PI)) * Math.sin(2 * Math.PI * q);
 
   // ---------- image layers
-  // Places an element whose layout size is w×h (px at scale 1) centred on (cx, cy).
-  function place(el: HTMLElement, cx: number, cy: number, scale: number, opacity: number, z: number, w = boxW, h = boxH) {
-    if (opacity <= 0.002 || scale * w < 1.5) {
+  // Places a scene image centred on (cx, cy).
+  function place(el: HTMLElement, cx: number, cy: number, scale: number, opacity: number) {
+    if (opacity <= 0.002) {
       el.style.visibility = 'hidden';
       return;
     }
     el.style.visibility = 'visible';
-    el.style.zIndex = String(z);
     el.style.opacity = opacity.toFixed(3);
-    el.style.transform = `translate3d(${(cx - (w * scale) / 2).toFixed(2)}px, ${(cy - (h * scale) / 2).toFixed(2)}px, 0) scale(${scale.toFixed(5)})`;
+    el.style.transform = `translate3d(${(cx - (boxW * scale) / 2).toFixed(2)}px, ${(cy - (boxH * scale) / 2).toFixed(2)}px, 0) scale(${scale.toFixed(5)})`;
   }
 
   const hide = (el: HTMLElement) => { el.style.visibility = 'hidden'; };
 
-  function render(u: number) {
-    const i = Math.min(Math.floor(u), N - 2);
-    const p = linger(u - i);
-    const next = data[i + 1];
-    const S = next.depth;
-    const k = Math.pow(S, 1 - p); // magnification of the next image
+  function renderShot(outgoing: HTMLImageElement, incoming: HTMLImageElement, previous: Shot, next: Shot, p: number) {
     const [fx, fy] = next.focal;
 
-    // Focal point travels from screen centre to its natural place in the next image.
-    const sx = vw / 2 + (fx - 0.5) * boxW * p;
-    const sy = vh / 2 + (fy - 0.5) * boxH * p;
-
-    // Next image centre on screen; its sharp detail patch rides on the same transform.
-    const ncx = sx - (fx - 0.5) * boxW * k;
-    const ncy = sy - (fy - 0.5) * boxH * k;
-    const incoming = smooth(0.12, 0.62, p);
-    layers.forEach((el, n) => {
-      if (n === i) place(el, sx, sy, k / S, 1 - smooth(0.5, 0.94, p), 3);
-      else if (n === i + 1) place(el, ncx, ncy, k, incoming, 1);
+    // Hand off near the shared focal point, then pull back to the full composition.
+    const mix = smooth(0.29, 0.56, p);
+    const reveal = smooth(0.33, 1, p);
+    const incomingScale = Math.pow(next.zoom, 1 - reveal);
+    const focalWeight = next.lockAxis ? 1 : 1 - reveal;
+    const incomingX = vw / 2 - (fx - 0.5) * boxW * incomingScale * focalWeight;
+    const incomingY = vh / 2 - (fy - 0.5) * boxH * incomingScale * focalWeight;
+    const retreat = smooth(0, 0.56, p);
+    const outgoingScale = 1 - (1 - Math.max(0.78, vw / boxW)) * retreat;
+    const [exitX, exitY] = previous.lockAxis ? previous.focal : [0.5, 0.5];
+    const horizonShift = (0.5 - (previous.exitHorizon ?? 0.5)) * retreat;
+    const outgoingX = vw / 2 - (exitX - 0.5) * boxW * outgoingScale;
+    const outgoingY = vh / 2 + (0.5 - exitY + horizonShift) * boxH * outgoingScale;
+    allLayers.forEach((el) => {
+      if (el === outgoing) place(el, outgoingX, outgoingY, outgoingScale, 1 - mix);
+      else if (el === incoming) place(el, incomingX, incomingY, incomingScale, mix);
       else hide(el);
     });
-    details.forEach((el, n) => {
-      const d = data[n].detail;
-      if (n !== i + 1 || !d) return hide(el);
-      const [x, y, w, h] = d;
-      // Only while magnified: at ~1.6× the base image is sharp enough on its own.
-      const o = incoming * smooth(1.6, 3, k);
-      place(el, ncx + (x + w / 2 - 0.5) * boxW * k, ncy + (y + h / 2 - 0.5) * boxH * k, k, o, 2, w * boxW, h * boxH);
-    });
+  }
 
-    // A soft burst of light where the old world collapses into the new one.
-    const burst = Math.sin(Math.PI * smooth(0.35, 0.85, p));
-    flash.style.opacity = (burst * 0.55).toFixed(3);
-    flash.style.setProperty('--fx', `${((sx / vw) * 100).toFixed(2)}%`);
-    flash.style.setProperty('--fy', `${((sy / vh) * 100).toFixed(2)}%`);
+  function render(u: number) {
+    const sceneIndex = Math.floor(u);
+    const sequence = sequences[sceneIndex];
+    const inBridge = sequence?.layers.every((image) => image.naturalWidth > 0);
+    const shots = inBridge ? sequence.shots : data;
+    const shotLayers = inBridge ? sequence.layers : layers;
+    // Ease the whole move once, so the passing frames have no dwell.
+    const position = inBridge ? linger(u - sceneIndex) * (shots.length - 1) : u;
+    const i = Math.min(Math.floor(position), shots.length - 2);
+    const progress = position - i;
+    const p = shotLayers[i + 1].naturalWidth > 0 ? (inBridge ? progress : linger(progress)) : 0;
+    const next = shots[i + 1];
+    renderShot(shotLayers[i], shotLayers[i + 1], shots[i], next, p);
 
     // Scale readout.
-    const exp = Math.round(data[i].exp + (next.exp - data[i].exp) * p);
+    const exp = Math.round(shots[i].exp + (next.exp - shots[i].exp) * p);
     if (exp !== lastExp) {
       readout.textContent = `10${sup(exp)}`;
       lastExp = exp;
     }
 
-    // Captions: present at rest, dissolve and drift while travelling.
+    // Keep the adjoining captions readable during the change of scale.
     captions.forEach((els, n) => {
       const d = u - n;
-      const o = 1 - smooth(0.1, 0.3, Math.abs(d));
+      const o = 1 - (inBridge ? smooth(0.07, 0.22, Math.abs(d)) : smooth(0.26, 0.51, Math.abs(d)));
       els.forEach((el) => {
         el.style.visibility = o > 0.01 ? 'visible' : 'hidden';
         el.style.opacity = o.toFixed(3);
-        el.style.transform = `translate3d(0, ${(-d * 60).toFixed(1)}px, 0) scale(${(1 - Math.abs(d) * 0.15).toFixed(3)})`;
-        el.style.filter = `blur(${((1 - o) * 12).toFixed(1)}px)`;
       });
     });
 
@@ -397,89 +444,27 @@ const src = (image: string) => `${import.meta.env.BASE_URL}escala/fx/${image}.we
     }
   }
 
-  // ---------- starfield: streaks toward the centre as the camera pulls back
-  const ctx = canvas.getContext('2d')!;
-  type Star = { x: number; y: number; z: number; px: number; py: number; hue: number };
-  let stars: Star[] = [];
-
-  function spawn(star: Star, far = false) {
-    const a = Math.random() * Math.PI * 2;
-    const r = 0.15 + Math.random() * 1.6;
-    star.x = Math.cos(a) * r;
-    star.y = Math.sin(a) * r;
-    star.z = far ? 0.05 + Math.random() * 0.95 : 0.05 + Math.random() * 0.1;
-    star.px = NaN;
-    star.hue = Math.random();
+  function scheduleFrame() {
+    if (motion.matches && !frameId) frameId = requestAnimationFrame(frame);
   }
 
-  function buildStars() {
-    const count = Math.round(Math.min(420, (vw * vh) / 3800));
-    stars = Array.from({ length: count }, () => {
-      const s = { x: 0, y: 0, z: 0, px: NaN, py: NaN, hue: 0 };
-      spawn(s, true);
-      return s;
-    });
-  }
-
-  function drawStars(velocity: number) {
-    const w = canvas.width, h = canvas.height;
-    ctx.globalCompositeOperation = 'source-over';
-    ctx.clearRect(0, 0, w, h);
-    ctx.globalCompositeOperation = 'lighter';
-    const cx = w / 2, cy = h / 2, R = Math.max(w, h) * 0.5;
-    // Pulling back: everything recedes (z grows). Idle drift keeps the cosmos alive.
-    const speed = 0.0012 + Math.abs(velocity) * 1.6;
-    const dir = velocity < -0.0004 ? -1 : 1;
-    ctx.lineCap = 'round';
-    for (const s of stars) {
-      s.z *= 1 + speed * dir;
-      if (s.z > 1.4 || s.z < 0.04) { spawn(s, false); if (dir < 0) s.z = 1.2 + Math.random() * 0.2; }
-      const x = cx + (s.x / s.z) * R * 0.35;
-      const y = cy + (s.y / s.z) * R * 0.35;
-      const alpha = clamp(0.9 - s.z * 0.6) * clamp((1.4 - s.z) * 3);
-      const width = Math.max(0.6, (1.6 - s.z) * 1.1) * dpr;
-      const warm = s.hue > 0.7;
-      ctx.strokeStyle = warm ? `rgba(255,214,170,${alpha})` : `rgba(220,230,255,${alpha * 0.85})`;
-      ctx.lineWidth = width;
-      ctx.beginPath();
-      if (Number.isNaN(s.px)) ctx.moveTo(x, y);
-      else ctx.moveTo(s.px, s.py);
-      ctx.lineTo(x + 0.01, y + 0.01);
-      ctx.stroke();
-      s.px = x;
-      s.py = y;
-    }
-  }
-
-  // ---------- loop
   function frame() {
-    if (!running) return;
-    target = readScroll();
-    camera += (target - camera) * 0.1;
+    frameId = 0;
+    const target = readScroll();
+    camera += (target - camera) * 0.15;
     if (Math.abs(target - camera) < 0.0002) camera = target;
-    const velocity = camera - lastCamera;
-    lastCamera = camera;
     render(camera);
-    drawStars(velocity);
-    requestAnimationFrame(frame);
+    if (target !== camera) scheduleFrame();
   }
 
   function measure() {
     vw = window.innerWidth;
     vh = stage.clientHeight || window.innerHeight;
-    // Cover on landscape; on portrait keep more of the scene than a pure cover crop.
-    boxW = Math.max(vw, Math.min(vh * ASPECT, vw * 1.7));
+    // Keep more of the original composition visible on portrait screens.
+    boxW = Math.max(vw, Math.min(vh * ASPECT, vw * 1.38));
     boxH = boxW / ASPECT;
-    layers.forEach((el) => { el.style.width = `${boxW}px`; el.style.height = `${boxH}px`; });
-    details.forEach((el, n) => {
-      const d = data[n].detail;
-      if (d) { el.style.width = `${d[2] * boxW}px`; el.style.height = `${d[3] * boxH}px`; }
-    });
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = Math.round(vw * dpr);
-    canvas.height = Math.round(vh * dpr);
+    allLayers.forEach((el) => { el.style.width = `${boxW}px`; el.style.height = `${boxH}px`; });
     offsets = sections.map((s) => s.getBoundingClientRect().top + window.scrollY);
-    buildStars();
   }
 
   function configure() {
@@ -488,10 +473,11 @@ const src = (image: string) => `${import.meta.env.BASE_URL}escala/fx/${image}.we
     captions.flat().forEach((el) => el.removeAttribute('style'));
     if (on) {
       measure();
-      camera = lastCamera = target = readScroll();
-      if (!running) { running = true; requestAnimationFrame(frame); }
+      camera = readScroll();
+      render(camera);
     } else {
-      running = false;
+      cancelAnimationFrame(frameId);
+      frameId = 0;
     }
   }
 
@@ -509,13 +495,13 @@ const src = (image: string) => `${import.meta.env.BASE_URL}escala/fx/${image}.we
     // Ignore URL-bar-only height changes on touch devices.
     if (matchMedia('(pointer: coarse)').matches && window.innerWidth === lastWidth) return;
     lastWidth = window.innerWidth;
-    if (motion.matches) measure();
+    if (motion.matches) {
+      measure();
+      scheduleFrame();
+    }
   });
-  document.addEventListener('visibilitychange', () => {
-    if (!motion.matches) return;
-    running = !document.hidden;
-    if (running) requestAnimationFrame(frame);
-  });
+  window.addEventListener('scroll', scheduleFrame, { passive: true });
+  stage.addEventListener('load', scheduleFrame, true);
   motion.addEventListener('change', configure);
   configure();
 </script>

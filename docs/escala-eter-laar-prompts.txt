@@ -1,0 +1,11 @@
+Generación de los dos planos intermedios de ĖTER → LAÅR
+
+Referencias en el orden enviado:
+1. public/escala/01-atom.png
+2. public/escala/02-human.png
+
+Red molecular — eter-laar-moleculas.webp
+Create ONE wide 16:9 frame for a scroll-controlled cinematic zoom-out, connecting two supplied artworks. First reference: the exact orange ember atom and fine graphite wire lattice that should remain recognizable. Second reference: the color palette of the lone figure shot, near-black petrol blues and warm amber. This is the first intermediate shot: the camera is only one order of magnitude farther out. Place that same orange lattice atom centered exactly at 50% x, 50% y and at about one quarter of frame height. Reveal many much dimmer, smaller-looking amber nodes with their own fine wire lattices, grouped along a tangible irregular molecular network extending all the way to all four edges. The central atom is clearly one member of that network. Deep focus centered on the luminous atom, depth of field toward the edges. Photoreal cinematic scientific visualization, complex and organic in near-black teal, amber only as the main accent, restrained grain. No circular frame, no UI, no text, no border, no split-screen, no isolated floating thumbnail, no blue neon, no clusters that resemble stars.
+
+Piel — eter-laar-piel.webp
+Create ONE full-bleed wide 16:9 live-action cinematic frame for a human-scale reveal. First reference for the dim restrained ember amber, second reference is the END shot and specifies setting, wardrobe silhouette, light and atmosphere. Camera is behind the same lone person, extremely close to the back of their bare hand, which is down at their side and relaxed, catching the faint horizontal warm light from the salt-flat horizon. Frame center precisely on a small amber pinpoint reflected in the natural ridges of the back of the hand (50% x, 50% y). Hand fills much of the frame with realistic skin texture macro detail, the near-black coat sleeve blends into one side, dark teal salt flats and the warm horizon are softly blurred beyond the hand. One natural continuous physical spatial composition, intimate, dim amber/near-black teal, no bright skin tones, no face, no text, no stylized UI, no circular framing.
