@@ -1,39 +1,55 @@
 ---
 // Each focal point locates the previous scene within the current image (0–1).
-// Images are compressed by scripts/prepare-escala.mjs. Exponents are approximate.
+// Images are compressed by scripts/prepare-escala.mjs.
 const scenes = [
-  { id: 'particula', image: '01-atom', name: 'ĖTER', subject: 'Átomo', text: 'La materia de tu cuerpo empieza acá.', exp: -10, focal: [0.5, 0.5], zoom: 1 },
-  { id: 'ser-humano', image: '02-human', name: 'LAÅR', subject: 'Ser humano', text: 'Miles de millones de átomos forman cada célula.', exp: 0, focal: [0.5, 0.639], zoom: 3.2, lockAxis: true },
-  { id: 'tierra', image: '03-vation', name: 'VATIØN', subject: 'Frecuencia colectiva', text: 'La Tierra es el hogar de quienes, en conjunto, dan origen a esta frecuencia.', exp: 7, focal: [0.451, 0.409], zoom: 2.8, lockAxis: true },
-  { id: 'via-lactea', image: '04-universe', name: 'KÕVAK', subject: 'Vía Láctea', text: 'Desde el vecindario del Sol se revela la galaxia que habitamos.', exp: 21, focal: [0.62, 0.55], zoom: 3, lockAxis: true },
-  { id: 'hyoxz', image: '05-Galaxy-Cluster', name: 'HYÖXZ', subject: 'Cúmulo de galaxias', text: 'Cada mancha luminosa puede ser una galaxia entera.', exp: 23, focal: [0.63, 0.375], zoom: 2.6 },
-  { id: 'iovanny', image: '06-Supercluster', name: 'IØVANNY', subject: 'Supercúmulo', text: 'Varios cúmulos ocupan una misma región del espacio.', exp: 24, focal: [0.505, 0.498], zoom: 2.3 },
-  { id: 'velleziel', image: '07', name: 'VĒLLEZIEL', subject: 'Red cósmica', text: 'Vistos desde más lejos, los cúmulos se agrupan a lo largo de filamentos.', exp: 26, focal: [0.505, 0.502], zoom: 2.5 },
-  { id: 'lizir', image: '08', name: 'LÏZIR', subject: 'Universo observable', text: 'La red cósmica se extiende por todo el universo que podemos observar.', exp: 27, focal: [0.55, 0.478], zoom: 2.4 },
+  { step: 1, id: 'particula', image: '01-atom', name: 'ĖTER', subject: 'Átomo', focal: [0.5, 0.5], zoom: 1 },
+  { step: 2, id: 'ser-humano', image: '02-human', name: 'LAÅR', subject: 'Ser humano', focal: [0.5, 0.639], zoom: 3.2, lockAxis: true },
+  { step: 3, id: 'tierra', image: '03-vation', name: 'VATIØN', subject: 'La Tierra', focal: [0.451, 0.409], zoom: 2.8, lockAxis: true },
+  { step: 4, id: 'sistema-solar', image: '04-sistema-solar-detail', name: 'KÕVAK', subject: 'El sistema solar', focal: [0.501, 0.5], zoom: 1.65, fitWidth: true },
+  { step: 5, id: 'via-lactea', image: '05-universe', name: 'HYÖXZ', subject: 'Vía Láctea', focal: [0.62, 0.55], zoom: 3, lockAxis: true },
+  { step: 6, id: 'hyoxz', image: '06-localgroup', name: 'IØVANNY', subject: 'Grupo Local', focal: [0.468, 0.521], zoom: 2.6 },
+  { step: 7, id: 'iovanny', image: 'Galaxy-Virgo', name: 'VĒLLEZIEL', subject: 'Supercúmulo de Virgo', focal: [0.484, 0.516], zoom: 3.4, fitWidth: true },
+  { step: 8, id: 'laniakea', image: '08-laniakea', name: 'LÏZIR', subject: 'Supercúmulo de Laniakea', focal: [0.225, 0.329], zoom: 2.3 },
+  { step: 9, id: 'velleziel', image: '09-heracles', name: 'Iekevelleziel', subject: 'Gran Muralla de Hércules–Corona Boreal', focal: [0.5, 0.49], zoom: 2.5 },
+  { step: 10, id: 'lizir', image: '10', name: 'Qulzar', subject: 'Universo observable', focal: [0.55, 0.478], zoom: 2.4 },
 ];
+
+const namesWithoutImages = new Map([[11, 'Yokkavell']]);
+const totalSteps = 144;
+const lastOpenStep = 12;
+const percent = new Intl.NumberFormat('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const steps = Array.from({ length: lastOpenStep }, (_, index) => {
+  const step = index + 1;
+  const scene = scenes.findLast((scene) => scene.step <= step)!;
+  const hasScene = scene.step === step;
+  const name = (hasScene ? scene.name : namesWithoutImages.get(step)) ?? '';
+  return { scene, id: hasScene ? scene.id : `paso-${step}`, name, percent: `${percent.format(100 * step / totalSteps)}\u00a0%` };
+});
+const lastStep = steps[lastOpenStep - 1];
 
 const bridges = {
   0: [
-    { image: 'eter-laar-moleculas', exp: -9, focal: [0.502, 0.487], zoom: 1.42 },
-    { image: 'eter-laar-piel', exp: -1, focal: [0.505, 0.465], zoom: 1.8, exitHorizon: 0.29 },
+    { image: 'eter-laar-moleculas', focal: [0.502, 0.487], zoom: 1.42 },
+    { image: 'eter-laar-piel', focal: [0.505, 0.465], zoom: 1.8, exitHorizon: 0.29 },
   ],
   1: [
-    { image: 'laar-vation-personas', exp: 2, focal: [0.5, 0.493], zoom: 1.08, lockAxis: true },
-    { image: 'laar-vation-orbita', exp: 6, focal: [0.499, 0.49], zoom: 2.45, lockAxis: true },
+    { image: 'laar-vation-personas', focal: [0.5, 0.493], zoom: 1.08, lockAxis: true },
+    { image: 'laar-vation-orbita', focal: [0.499, 0.49], zoom: 2.45, lockAxis: true },
   ],
   2: [
-    { image: 'vation-kovak-sistema-solar', exp: 12, focal: [0.484, 0.465], zoom: 2.5, lockAxis: true },
-    { image: 'vation-kovak-brazo-galactico', exp: 20, focal: [0.501, 0.5], zoom: 2.3, lockAxis: true },
+    { image: 'vation-kovak-sistema-solar', focal: [0.484, 0.465], zoom: 2.5, lockAxis: true },
+  ],
+  3: [
+    { image: '04-sistema-solar', focal: [0.4265, 0.506], zoom: 5.5 },
+    { image: 'vation-kovak-brazo-galactico', focal: [0.501, 0.5], zoom: 2.3, lockAxis: true },
   ],
 };
 
-const sup = (n: number) =>
-  String(n).replace(/-/g, '⁻').replace(/\d/g, (d) => '⁰¹²³⁴⁵⁶⁷⁸⁹'[Number(d)]);
 const base = import.meta.env.BASE_URL;
 const src = (image: string) => `${base}escala/fx/${image}.webp`;
 const title = 'Escala';
 const socialTitle = 'Escala · Del átomo al omniverso';
-const description = 'Un viaje visual en ocho etapas desde un átomo hasta el universo observable.';
+const description = 'Un viaje visual desde un átomo hacia las escalas del universo.';
 const imageAlt = 'Un átomo ámbar se funde con una galaxia espiral junto al título Escala.';
 const vercelHost = process.env.VERCEL_PROJECT_PRODUCTION_URL;
 const site = Astro.site ?? process.env.SITE_URL ?? (vercelHost ? `https://${vercelHost}` : Astro.url.origin);
@@ -65,16 +81,16 @@ const imageUrl = new URL(`${base}escala/og.jpg?v=omniverso`, site).href;
     <link rel="preload" as="image" href={src(scenes[0].image)} fetchpriority="high" />
   </head>
   <body>
-    <header>
-      <h1>Escala</h1>
-      <p class="readout" aria-hidden="true"><span class="readout-value">10{sup(scenes[0].exp)}</span> m</p>
-    </header>
+    <p class="readout current-progress">
+      <span class="progress-value">{steps[0].percent}</span>
+      <span class="frequency-name">{steps[0].name}</span>
+    </p>
 
-    <main class="journey">
+    <main class="journey" aria-label={title}>
       <div class="stage" aria-hidden="true">
         <div class="layers">
           {scenes.map(({ image }, index) => (
-            <img class="layer" src={src(image)} alt="" decoding="async"
+            <img class="layer" data-image={image} src={src(image)} alt="" decoding="async"
               fetchpriority={index === 0 ? 'high' : index < 4 ? 'auto' : 'low'} />
           ))}
           {Object.entries(bridges).flatMap(([index, shots]) => shots.map(({ image }) => (
@@ -83,25 +99,28 @@ const imageUrl = new URL(`${base}escala/og.jpg?v=omniverso`, site).href;
         </div>
       </div>
 
-      {scenes.map(({ id, image, name, subject, text, exp }, index) => (
-        <section class="scene" id={id} data-transition={index in bridges ? 'extended' : undefined} aria-labelledby={`title-${id}`}>
-          <img class="still" src={src(image)} alt="" loading="lazy" decoding="async" />
-          <div class="caption">
-            <p class="eyebrow"><span>{String(index + 1).padStart(2, '0')}</span> 10{sup(exp)} m</p>
-            <h2 id={`title-${id}`}>{name}</h2>
-            <p class="scene-context"><strong>{subject}</strong>{' '}{text}</p>
-          </div>
-          {index === 0 && <a class="prompt" href={`#${scenes[1].id}`}>Deslizá para alejarte <span aria-hidden="true">↓</span></a>}
-          {index === scenes.length - 1 && <a class="prompt" href={`#${scenes[0].id}`}>Volver al inicio <span aria-hidden="true">↑</span></a>}
+      {steps.map(({ id, scene, name, percent }, index) => (
+        <section class="scene" id={id} data-transition={index in bridges ? 'extended' : undefined} aria-label={scene.step === index + 1 ? scene.subject : undefined}>
+          <img class="still" src={src(scene.image)} alt="" loading="lazy" decoding="async" />
+          <p class="readout still-progress">
+            <span>{percent}</span>
+            {name && <span class="frequency-name">{name}</span>}
+          </p>
         </section>
       ))}
+      <section class="scene locked-scene" id={`paso-${lastOpenStep + 1}`}>
+        <img class="still" src={src(lastStep.scene.image)} alt="" loading="lazy" decoding="async" />
+        <div class="locked-overlay">
+          <div class="locked-message">
+            <span class="lock" aria-hidden="true"></span>
+            <p>Próximamente</p>
+          </div>
+        </div>
+        <p class="readout still-progress">{lastStep.percent}</p>
+      </section>
     </main>
 
-    <nav aria-label="Escalas">
-      {scenes.map(({ id, name }) => <a href={`#${id}`} aria-label={name}><span></span></a>)}
-    </nav>
-
-    <script is:inline type="application/json" id="escala-data" set:html={JSON.stringify({ scenes, bridges })} />
+    <script is:inline type="application/json" id="escala-data" set:html={JSON.stringify({ steps, bridges })} />
   </body>
 </html>
 
@@ -109,64 +128,45 @@ const imageUrl = new URL(`${base}escala/og.jpg?v=omniverso`, site).href;
   :global(html) {
     color-scheme: dark;
     background: #000;
-    color: #f0ece4;
     scrollbar-width: none;
   }
 
   :global(body) {
     margin: 0;
-    font: 400 0.8125rem/1.4 system-ui, sans-serif;
-    --gutter: clamp(1.25rem, 4vw, 4rem);
-    --ground: max(2rem, env(safe-area-inset-bottom));
+    --readout-bottom: max(2rem, env(safe-area-inset-bottom));
+    --readout-left: max(clamp(1.25rem, 4vw, 4rem), env(safe-area-inset-left));
     --gold: #e6bd8b;
   }
 
-  header, nav {
-    position: fixed;
-    z-index: 3;
-  }
-
-  header {
-    top: max(1.5rem, env(safe-area-inset-top));
-    left: var(--gutter);
-    right: var(--gutter);
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-  }
-
-  h1 {
-    margin: 0;
-    font: 400 1.375rem/1 Georgia, serif;
-  }
-
   .readout {
-    display: none;
+    bottom: var(--readout-bottom);
+    left: var(--readout-left);
     margin: 0;
-    color: #bbb8b4;
-    font-variant-numeric: tabular-nums;
-    letter-spacing: 0.04em;
-  }
-
-  body:has(.journey[data-motion]) .readout { display: block; }
-
-  .readout-value {
-    display: inline-block;
-    min-width: 3.2em;
-    text-align: right;
     color: var(--gold);
-    font: 400 1.125rem/1 Georgia, serif;
+    font: 400 0.875rem/1 Georgia, serif;
+    font-variant-numeric: tabular-nums;
+    text-shadow: 0 1px 12px #000, 0 1px 4px #000;
   }
 
+  .frequency-name {
+    display: block;
+    margin-top: 0.75rem;
+    color: #f0ece4;
+    font-size: clamp(2.4rem, 5.8vw, 5.75rem);
+    line-height: 0.96;
+    letter-spacing: -0.055em;
+    text-shadow: 0 2px 30px #000;
+  }
+
+  .frequency-name:empty { display: none; }
+
+  .current-progress { position: fixed; z-index: 3; display: none; }
+  .still-progress { position: absolute; }
+  body:has(.journey[data-ready]) .current-progress { display: block; }
+  .journey[data-ready] .still-progress { display: none; }
   .stage { display: none; }
 
-  .scene {
-    position: relative;
-    display: grid;
-    min-height: 100svh;
-    align-items: end;
-    overflow: clip;
-  }
+  .scene { position: relative; min-height: 100svh; }
 
   .still {
     position: absolute;
@@ -176,92 +176,48 @@ const imageUrl = new URL(`${base}escala/og.jpg?v=omniverso`, site).href;
     object-fit: contain;
   }
 
-  .caption {
-    position: relative;
-    margin: 0 var(--gutter) calc(var(--ground) + 2.5rem);
-  }
-
-  .eyebrow {
-    margin: 0 0 0.9rem;
-    color: #bbb8b4;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    font-size: 0.6875rem;
-  }
-
-  .eyebrow span {
-    margin-right: 0.9em;
-    color: var(--gold);
-  }
-
-  h2 {
-    margin: 0;
-    font: 400 clamp(2.4rem, 5.8vw, 5.75rem)/0.96 Georgia, serif;
-    letter-spacing: -0.055em;
-    text-shadow: 0 2px 30px #000;
-  }
-
-  .scene-context {
-    max-width: min(36ch, calc(100vw - 2 * var(--gutter) - 1rem));
-    margin: 0.8rem 0 0;
-    color: #e0dcd4;
-    font-size: clamp(0.82rem, 1.25vw, 1rem);
-    text-shadow: 0 1px 8px #000, 0 1px 18px #000;
-  }
-
-  .scene-context strong {
-    display: block;
-    margin-bottom: 0.15rem;
-    color: var(--gold);
-    font-weight: 500;
-  }
-
-  a { color: inherit; }
-  a:focus-visible { outline: 1px solid var(--gold); outline-offset: 4px; }
-
-  .prompt {
+  .locked-overlay {
     position: absolute;
-    bottom: var(--ground);
-    left: var(--gutter);
-    color: #bbb8b4;
-    text-decoration: none;
-  }
-
-  .prompt span { margin-left: 0.4em; color: var(--gold); }
-
-  nav {
-    right: var(--gutter);
-    bottom: var(--ground);
-    display: flex;
-  }
-
-  nav a {
+    inset: 0;
     display: grid;
     place-items: center;
-    width: 1.45rem;
-    height: 1.5rem;
+    background: rgb(0 0 0 / 72%);
   }
 
-  nav span {
-    width: 0.25rem;
-    height: 0.25rem;
-    border-radius: 50%;
-    background: #92918d;
-    transition: background 0.3s, box-shadow 0.3s, transform 0.3s;
+  .locked-message {
+    display: grid;
+    justify-items: center;
+    gap: 0.875rem;
+    color: #f0ece4;
+    font: 400 1.125rem/1.2 Georgia, serif;
+    text-shadow: 0 1px 12px #000;
   }
 
-  nav a:is([aria-current], :hover, :focus-visible) span {
-    background: var(--gold);
-    box-shadow: 0 0 9px #e6bd8b80;
-    transform: scale(1.6);
+  .locked-message p { margin: 0; }
+
+  .lock {
+    position: relative;
+    box-sizing: border-box;
+    width: 1.5rem;
+    height: 1.125rem;
+    margin-top: 0.625rem;
+    color: var(--gold);
+    border: 1px solid currentColor;
+    border-radius: 0.25rem;
+    background: radial-gradient(circle at center, currentColor 1px, transparent 1.5px);
   }
 
-  @media (max-width: 26rem) {
-    nav {
-      flex-direction: column;
-      right: 0.25rem;
-      bottom: calc(var(--ground) + 6rem);
-    }
+  .lock::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: 100%;
+    width: 0.75rem;
+    height: 0.625rem;
+    transform: translateX(-50%);
+    border: 1px solid currentColor;
+    border-bottom: 0;
+    border-radius: 0.5rem 0.5rem 0 0;
   }
 
   @media (prefers-reduced-motion: no-preference) {
@@ -293,54 +249,44 @@ const imageUrl = new URL(`${base}escala/og.jpg?v=omniverso`, site).href;
       visibility: hidden;
     }
 
-    .journey[data-motion] .scene {
-      height: 160svh;
-      display: block;
-      overflow: visible;
-      pointer-events: none;
-    }
-
+    .journey[data-motion] .scene { height: 160svh; }
     .journey[data-motion] .scene[data-transition="extended"] { height: 190svh; }
-    .journey[data-motion] .scene:last-child { height: 100svh; }
+    .journey[data-motion] .locked-scene { height: 100lvh; }
     .journey[data-motion] .still { display: none; }
 
-    .journey[data-motion] .scene :is(.caption, .prompt) {
+    .journey[data-motion] .locked-overlay {
       position: fixed;
-      bottom: var(--ground);
-      z-index: 2;
+      z-index: 1;
       visibility: hidden;
-      opacity: 0;
     }
-
-    .journey[data-motion] .scene .caption { bottom: calc(var(--ground) + 2.5rem); margin: 0; left: var(--gutter); }
-    .journey[data-motion] .scene .prompt { pointer-events: auto; }
   }
 </style>
 
 <script>
-  type Shot = { exp: number; focal: [number, number]; zoom: number; exitHorizon?: number; lockAxis?: boolean };
+  type Shot = { image: string; focal: [number, number]; zoom: number; exitHorizon?: number; lockAxis?: boolean; fitWidth?: boolean };
 
-  const { scenes: data, bridges }: { scenes: Shot[]; bridges: Record<string, Shot[]> } =
+  const { steps, bridges }: { steps: { scene: Shot; name: string; percent: string }[]; bridges: Record<string, Shot[]> } =
     JSON.parse(document.getElementById('escala-data')!.textContent!);
+  const data = steps.map(({ scene }) => scene);
   const journey = document.querySelector<HTMLElement>('.journey')!;
   const stage = journey.querySelector<HTMLElement>('.stage')!;
-  const layers = [...stage.querySelectorAll<HTMLImageElement>('.layer:not([data-bridge])')];
-  const bridgeLayers = [...stage.querySelectorAll<HTMLImageElement>('[data-bridge]')];
-  const allLayers = [...layers, ...bridgeLayers];
+  const allLayers = [...stage.querySelectorAll<HTMLImageElement>('.layer')];
+  const imageLayers = new Map(allLayers.map((layer) => [layer.dataset.image, layer]));
+  const layers = data.map(({ image }) => imageLayers.get(image)!);
   const sequences = Object.fromEntries(Object.entries(bridges).map(([index, shots]) => {
     const from = Number(index);
     return [from, {
       shots: [data[from], ...shots, data[from + 1]],
-      layers: [layers[from], ...bridgeLayers.filter((image) => image.dataset.bridge === index), layers[from + 1]],
+      layers: [layers[from], ...allLayers.filter((image) => image.dataset.bridge === index), layers[from + 1]],
     }];
   }));
   const sections = [...journey.querySelectorAll<HTMLElement>('.scene')];
-  const captions = sections.map((s) => [...s.querySelectorAll<HTMLElement>('.caption, .prompt')]);
-  const links = [...document.querySelectorAll<HTMLAnchorElement>('nav a')];
-  const readout = document.querySelector<HTMLElement>('.readout-value')!;
+  const progressValue = document.querySelector<HTMLElement>('.progress-value')!;
+  const frequencyName = document.querySelector<HTMLElement>('.current-progress .frequency-name')!;
+  const lockedOverlay = journey.querySelector<HTMLElement>('.locked-overlay')!;
   const motion = matchMedia('(prefers-reduced-motion: no-preference)');
 
-  const N = data.length;
+  const lastScene = steps.length - 1;
   const ASPECT = 1672 / 941;
   const LINGER = 0.64;
   const clamp = (v: number, a = 0, b = 1) => Math.max(a, Math.min(b, v));
@@ -348,20 +294,17 @@ const imageUrl = new URL(`${base}escala/og.jpg?v=omniverso`, site).href;
     const t = clamp((v - a) / (b - a));
     return t * t * (3 - 2 * t);
   };
-  const SUP = '⁰¹²³⁴⁵⁶⁷⁸⁹';
-  const sup = (n: number) => String(n).replace(/-/g, '⁻').replace(/\d/g, (d) => SUP[Number(d)]);
-
   let offsets: number[] = [];
   let vw = 0, vh = 0, boxW = 0, boxH = 0;
   let camera = 0, frameId = 0;
-  let current = -1, lastExp = NaN;
+  let current = -1;
 
-  // ---------- scroll → journey position (u: 0 … N-1, integers = scenes at rest)
+  // Integer positions are the steps at rest, plus the final lock.
   function readScroll() {
     const y = window.scrollY;
     let i = 0;
-    while (i < N - 1 && offsets[i + 1] <= y) i++;
-    if (i >= N - 1) return N - 1;
+    while (i < steps.length && offsets[i + 1] <= y) i++;
+    if (i === steps.length) return i;
     const span = offsets[i + 1] - offsets[i];
     return i + (span ? clamp((y - offsets[i]) / span) : 0);
   }
@@ -383,18 +326,20 @@ const imageUrl = new URL(`${base}escala/og.jpg?v=omniverso`, site).href;
 
   const hide = (el: HTMLElement) => { el.style.visibility = 'hidden'; };
 
+  const restingScale = (shot: Shot) => shot.fitWidth ? vw / boxW : 1;
+
   function renderShot(outgoing: HTMLImageElement, incoming: HTMLImageElement, previous: Shot, next: Shot, p: number) {
     const [fx, fy] = next.focal;
 
     // Hand off near the shared focal point, then pull back to the full composition.
     const mix = smooth(0.29, 0.56, p);
     const reveal = smooth(0.33, 1, p);
-    const incomingScale = Math.pow(next.zoom, 1 - reveal);
+    const incomingScale = restingScale(next) * Math.pow(next.zoom, 1 - reveal);
     const focalWeight = next.lockAxis ? 1 : 1 - reveal;
     const incomingX = vw / 2 - (fx - 0.5) * boxW * incomingScale * focalWeight;
     const incomingY = vh / 2 - (fy - 0.5) * boxH * incomingScale * focalWeight;
     const retreat = smooth(0, 0.56, p);
-    const outgoingScale = 1 - (1 - Math.max(0.78, vw / boxW)) * retreat;
+    const outgoingScale = restingScale(previous) * (1 - (1 - Math.max(0.78, vw / boxW)) * retreat);
     const [exitX, exitY] = previous.lockAxis ? previous.focal : [0.5, 0.5];
     const horizonShift = (0.5 - (previous.exitHorizon ?? 0.5)) * retreat;
     const outgoingX = vw / 2 - (exitX - 0.5) * boxW * outgoingScale;
@@ -406,7 +351,11 @@ const imageUrl = new URL(`${base}escala/og.jpg?v=omniverso`, site).href;
     });
   }
 
-  function render(u: number) {
+  function render(positionOnPage: number) {
+    const lockOpacity = smooth(lastScene + 0.42, lastScene + 0.86, positionOnPage);
+    lockedOverlay.style.visibility = lockOpacity > 0.002 ? 'visible' : 'hidden';
+    lockedOverlay.style.opacity = lockOpacity.toFixed(3);
+    const u = Math.min(positionOnPage, lastScene);
     const sceneIndex = Math.floor(u);
     const sequence = sequences[sceneIndex];
     const inBridge = sequence?.layers.every((image) => image.naturalWidth > 0);
@@ -416,41 +365,30 @@ const imageUrl = new URL(`${base}escala/og.jpg?v=omniverso`, site).href;
     const position = inBridge ? linger(u - sceneIndex) * (shots.length - 1) : u;
     const i = Math.min(Math.floor(position), shots.length - 2);
     const progress = position - i;
-    const p = shotLayers[i + 1].naturalWidth > 0 ? (inBridge ? progress : linger(progress)) : 0;
-    const next = shots[i + 1];
-    renderShot(shotLayers[i], shotLayers[i + 1], shots[i], next, p);
+    const outgoing = shotLayers[i];
+    const incoming = shotLayers[i + 1];
+    const p = outgoing !== incoming && incoming.naturalWidth > 0 ? (inBridge ? progress : linger(progress)) : 0;
+    renderShot(outgoing, incoming, shots[i], shots[i + 1], p);
+  }
 
-    // Scale readout.
-    const exp = Math.round(shots[i].exp + (next.exp - shots[i].exp) * p);
-    if (exp !== lastExp) {
-      readout.textContent = `10${sup(exp)}`;
-      lastExp = exp;
-    }
-
-    // Keep the adjoining captions readable during the change of scale.
-    captions.forEach((els, n) => {
-      const d = u - n;
-      const o = 1 - (inBridge ? smooth(0.07, 0.22, Math.abs(d)) : smooth(0.26, 0.51, Math.abs(d)));
-      els.forEach((el) => {
-        el.style.visibility = o > 0.01 ? 'visible' : 'hidden';
-        el.style.opacity = o.toFixed(3);
-      });
-    });
-
-    const active = Math.round(u);
+  function updateProgress(position: number) {
+    const active = Math.min(lastScene, Math.round(position));
     if (active !== current) {
-      links.forEach((link, n) => (n === active ? link.setAttribute('aria-current', 'step') : link.removeAttribute('aria-current')));
+      progressValue.textContent = steps[active].percent;
+      frequencyName.textContent = steps[active].name;
       current = active;
     }
   }
 
   function scheduleFrame() {
-    if (motion.matches && !frameId) frameId = requestAnimationFrame(frame);
+    if (!frameId) frameId = requestAnimationFrame(frame);
   }
 
   function frame() {
     frameId = 0;
     const target = readScroll();
+    updateProgress(target);
+    if (!motion.matches) return;
     camera += (target - camera) * 0.15;
     if (Math.abs(target - camera) < 0.0002) camera = target;
     render(camera);
@@ -458,47 +396,37 @@ const imageUrl = new URL(`${base}escala/og.jpg?v=omniverso`, site).href;
   }
 
   function measure() {
+    offsets = sections.map((s) => s.getBoundingClientRect().top + window.scrollY);
+    if (!motion.matches) return;
     vw = window.innerWidth;
     vh = stage.clientHeight || window.innerHeight;
     // Keep more of the original composition visible on portrait screens.
     boxW = Math.max(vw, Math.min(vh * ASPECT, vw * 1.38));
     boxH = boxW / ASPECT;
     allLayers.forEach((el) => { el.style.width = `${boxW}px`; el.style.height = `${boxH}px`; });
-    offsets = sections.map((s) => s.getBoundingClientRect().top + window.scrollY);
   }
 
   function configure() {
     const on = motion.matches;
     journey.toggleAttribute('data-motion', on);
-    captions.flat().forEach((el) => el.removeAttribute('style'));
+    measure();
+    camera = readScroll();
+    updateProgress(camera);
     if (on) {
-      measure();
-      camera = readScroll();
       render(camera);
     } else {
-      cancelAnimationFrame(frameId);
-      frameId = 0;
+      lockedOverlay.removeAttribute('style');
     }
+    journey.setAttribute('data-ready', '');
   }
-
-  journey.addEventListener('click', (event) => {
-    const link = (event.target as Element).closest<HTMLAnchorElement>('.prompt');
-    if (link && motion.matches) {
-      event.preventDefault();
-      history.pushState(null, '', link.hash);
-      document.getElementById(link.hash.slice(1))?.scrollIntoView({ behavior: 'smooth' });
-    }
-  });
 
   let lastWidth = window.innerWidth;
   window.addEventListener('resize', () => {
     // Ignore URL-bar-only height changes on touch devices.
     if (matchMedia('(pointer: coarse)').matches && window.innerWidth === lastWidth) return;
     lastWidth = window.innerWidth;
-    if (motion.matches) {
-      measure();
-      scheduleFrame();
-    }
+    measure();
+    scheduleFrame();
   });
   window.addEventListener('scroll', scheduleFrame, { passive: true });
   stage.addEventListener('load', scheduleFrame, true);

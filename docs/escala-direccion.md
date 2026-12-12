@@ -4,15 +4,21 @@ Página `/escala/`. La implementación de Astro está en [`src/pages/escala.astr
 
 ## Dirección vigente
 
-Escala recorre ocho etapas que van de un átomo al universo observable. En cada salto, la cámara retrocede desde un punto compartido y revela dónde encaja lo que ya vimos. El movimiento tiene que sentirse sobre un mismo eje. La distancia cambia y el ancla se mantiene en el centro de la pantalla. Los títulos y puntos de navegación identifican únicamente las ocho etapas de la secuencia.
+Escala está pensada para 144 puestos. El recorrido actual avanza del 0,69 % al 8,33 %. Abajo a la izquierda quedan el porcentaje y el nombre de la frecuencia, cuando el puesto tiene uno asignado. Al pasar del puesto 12 aparece un candado con «Próximamente» sobre el último plano oscurecido. En cada salto, la cámara retrocede desde un punto compartido y revela dónde encaja lo que ya vimos. En el sistema solar el encuadre pasa de la Tierra al Sol para preparar la salida hacia la galaxia.
 
-| Salto | Qué se revela al alejarse | Dos planos breves | Ancla que se sigue |
+| Salto | Qué se revela al alejarse | Planos breves | Ancla que se sigue |
 | --- | --- | --- | --- |
 | ĖTER → LAÅR | El átomo pertenece a una red de materia que vemos en la mano de una persona. | Red molecular y dorso de la mano. | El punto ámbar del átomo, recuperado en la red y en la piel. |
 | LAÅR → VATIØN | La Tierra aloja a las personas que en conjunto dan origen a VATIØN, la frecuencia colectiva. | Personas en el mismo paisaje y luces de ciudades desde órbita. | La figura inicial y luego una concentración de luces en la Tierra nocturna. |
-| VATIØN → KÕVAK | La Tierra pertenece al sistema solar y el Sol forma parte del vecindario estelar de la Vía Láctea. | Tierra en el entorno solar y detalle del brazo galáctico. | La región iluminada de la Tierra se vuelve indistinguible a medida que el Sol pasa a leerse como una estrella entre otras. |
+| VATIØN → KÕVAK | La Tierra es uno de los planetas que orbitan el Sol. | Tierra en el entorno solar. | La Tierra queda cerca del centro del plano ampliado del sistema solar. |
+| KÕVAK → HYÖXZ | El Sol forma parte del vecindario estelar de la Vía Láctea. | Vista general del sistema solar del primer deploy y detalle del brazo galáctico. | El encuadre se abre de la Tierra al Sol, que pasa a leerse como una estrella entre otras. |
+| HYÖXZ → IØVANNY | La Vía Láctea comparte el Grupo Local con Andrómeda, Triángulo y galaxias más pequeñas. | Imagen principal del Grupo Local. | El núcleo de la Vía Láctea queda cerca del centro mientras aparecen las galaxias vecinas. |
+| IØVANNY → VĒLLEZIEL | El Grupo Local aparece en la periferia del supercúmulo de Virgo. | Imagen principal de Virgo. | El Grupo Local queda en el centro del encuadre y el cúmulo de Virgo aparece hacia la derecha. |
+| VĒLLEZIEL → LÏZIR | El supercúmulo de Virgo se ve dentro de la estructura más extensa de Laniakea. | Flujos dorados de Laniakea. | El encuadre abre desde la convergencia luminosa de la parte superior izquierda. |
 
-Los tramos que siguen a KÕVAK usan el mismo control por scroll con las imágenes principales y todavía no tienen planos intermedios propios. La pertenencia del sistema solar a la Vía Láctea está descrita en [Solar System Facts de NASA](https://science.nasa.gov/solar-system/solar-system-facts/). Los planos son ilustraciones y el tamaño en metros es orientativo.
+Después de LÏZIR, Iekevelleziel muestra la ilustración de la Gran Muralla de Hércules–Corona Boreal (6,25 %). El salto abre desde el nodo ámbar central de la red violeta. Le siguen Qulzar (6,94 %) y Yokkavell (7,64 %).
+
+Los tramos que siguen a HYÖXZ usan el mismo control por scroll con las imágenes principales. La pertenencia del sistema solar a la Vía Láctea está descrita en [Solar System Facts de NASA](https://science.nasa.gov/solar-system/solar-system-facts/). Los planos son ilustraciones y el tamaño en metros es orientativo.
 
 ## Crear y preparar imágenes
 
@@ -21,16 +27,17 @@ Los tramos que siguen a KÕVAK usan el mismo control por scroll con las imágene
 3. Revisar la imagen generada junto a las dos referencias. Buscar el punto reconocible en píxeles y medir también cuánto ocupa el motivo en cada plano. Así se puede empatar el tamaño durante el cambio de imagen y evitar que el motivo crezca al alejarse.
 4. Conservar los originales. Convertir la salida a WebP en `public/escala/fx/` con `sharp`, calidad 89 y `effort: 6` para los planos generados. `node scripts/prepare-escala.mjs` regenera los WebP a partir de los PNG **numerados** de `public/escala/`, con calidad 90. El script aclara el lado nocturno de `03-vation.png` y deja los WebP intermedios existentes en su lugar.
 
-Prompts exactos de [ĖTER → LAÅR](escala-eter-laar-prompts.txt), [LAÅR → VATIØN](escala-laar-vation-prompts.txt) y [VATIØN → KÕVAK](escala-vation-kovak-prompts.txt).
+Prompts exactos de [ĖTER → LAÅR](escala-eter-laar-prompts.txt), [LAÅR → VATIØN](escala-laar-vation-prompts.txt) y [los planos del entorno solar y el brazo galáctico](escala-vation-kovak-prompts.txt).
 
 ## Montaje, cámara y foco
 
-- `scenes` contiene las ocho etapas, con el `id` usado por el ancla, la imagen principal, el título y el orden de magnitud. `bridges` usa el índice de la etapa de salida, empezando en cero. Por ejemplo, la clave `2` contiene los dos planos entre VATIØN y KÕVAK, en el orden en que aparecen al bajar.
+- `scenes` contiene las imágenes ya disponibles, con `step` para el puesto y `id` para el ancla. Los puestos 11 y 12 conservan temporalmente la última imagen disponible. `namesWithoutImages` permite mostrar el nombre de una frecuencia mientras espera su imagen. Para subir una nueva, agregá su entrada en orden de `step` y mantené `totalSteps` en 144. `lastOpenStep` indica hasta dónde avanza el porcentaje. `bridges` usa el índice del puesto de salida, empezando en cero. Las claves `2` y `3` contienen los planos intermedios de VATIØN → KÕVAK y KÕVAK → HYÖXZ.
 - `focal` es `[x / ancho, y / alto]` medido en la imagen completa desde la esquina superior izquierda. `[0.5, 0.5]` apunta al centro. Para calcular el foco, medir el detalle real en la imagen elegida y usar esa coordenada en lugar de la posición solicitada en el prompt.
 - `lockAxis: true` mantiene ese punto en el centro durante el cambio de tamaño, tanto al entrar como al salir del plano. Debe estar activo en ambas imágenes principales y en los intermedios del salto que lo requiera. Por ejemplo, VATIØN ancla las luces de Norteamérica en `[0.451, 0.409]`. Para ĖTER → LAÅR, `exitHorizon` conserva el ajuste particular del plano de la mano.
-- `zoom` es la ampliación de entrada que se va reduciendo al abrir el encuadre. Ajustarla comparando el motivo en el final de un plano y el inicio del siguiente. `exp` mueve el indicador de tamaño entre los planos y no controla la velocidad ni la ampliación visual.
-- Cada salto con puentes tiene un único recorrido de scroll de `190svh`, marcado con `data-transition="extended"`. La curva de aceleración se aplica una vez al salto completo. Los dos intermedios se cruzan brevemente a través de la misma capa fija, sin pausa, títulos ni anclas propias. Las demás transiciones conservan su recorrido de `160svh`.
-- La página actualiza el zoom al desplazarse y reproduce el mismo recorrido en sentido contrario al subir. Si un puente aún no está cargado, usa las imágenes principales. Con movimiento reducido o sin JavaScript quedan las imágenes y los textos de cada etapa en el flujo normal.
+- `zoom` es la ampliación de entrada que se va reduciendo al abrir el encuadre. Ajustarla comparando el motivo en el final de un plano y el inicio del siguiente.
+- `fitWidth: true` ajusta el encuadre en reposo al ancho de la pantalla. En KÕVAK permite que el Sol del borde derecho quede visible también en móvil.
+- Cada salto con puentes tiene un único recorrido de scroll de `190svh`, marcado con `data-transition="extended"`. La curva de aceleración se aplica una vez al salto completo. Los planos intermedios pasan brevemente por la misma capa fija, sin pausa, títulos ni anclas propias. Las demás transiciones conservan su recorrido de `160svh`.
+- La página actualiza el zoom al desplazarse y reproduce el mismo recorrido en sentido contrario al subir. Si un puente aún no está cargado, usa las imágenes principales. Con movimiento reducido o sin JavaScript, las imágenes y el candado quedan en el flujo normal.
 
 ## Revisar un salto nuevo
 
